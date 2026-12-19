@@ -17,3 +17,44 @@ class ComfyClient:
         response.raise_for_status()
 
         return response.json()
+    
+    def system_stats(self):
+        return self.get("system_stats")
+
+    def node_info(self, node_name):
+        return self.get(f"object_info/{node_name}")
+
+    def checkpoints(self):
+        data = self.node_info("CheckpointLoaderSimple")
+        return data["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
+
+    def loras(self):
+        data = self.node_info("LoraLoader")
+        return data["LoraLoader"]["input"]["required"]["lora_name"][0]
+
+    def controlnets(self):
+        data = self.node_info("ControlNetLoader")
+        return data["ControlNetLoader"]["input"]["required"]["control_net_name"][0]
+    
+    def post(self, endpoint, payload):
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+
+        response = self.session.post(
+            url,
+            json=payload,
+            timeout=30
+        )
+
+        response.raise_for_status()
+
+        return response.json()
+    
+    def post(self, endpoint, payload):
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        response = self.session.post(
+            url,
+            json=payload,
+            timeout=30
+        )
+        response.raise_for_status()
+        return response.json()
