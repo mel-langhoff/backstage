@@ -45,6 +45,11 @@ class ComfyClient:
             timeout=30
         )
 
+        if not response.ok:
+            print("\nCOMFYUI ERROR:")
+            print(response.text)
+            print()
+
         response.raise_for_status()
 
         return response.json()

@@ -3,28 +3,31 @@ from night_school.workflows.stencil import build_workflow
 
 
 def main():
-    print("Night School: Biggie's audition begins.")
+    print("Night School: Biggie's second audition.")
 
     client = ComfyClient()
 
     workflow = build_workflow(
         image="audition.jpg",
         lora="Stencil_Art_SD1.5.safetensors",
+        denoise=.60,
         positive=(
-            "mad-stncl, monochrome, black and white, "
-            "professional stencil portrait, bold solid shadows, "
-            "clean contours, white background, negative space"
+            "mad-stncl, strictly two-tone black and white stencil, "
+            "professional hand engraved glass portrait, "
+            "pure white background, isolated subject, "
+            "solid black shadows, deliberate variable line thickness, "
+            "clean contours, recognizable facial features, "
+            "minimal texture, elegant negative space"
         ),
         negative=(
-            "photorealistic, color, gradients, blurry, "
-            "crosshatching, distorted face, cluttered background"
+            "color, red, yellow, gold, grayscale, gradients, "
+            "crosshatching, halftone, photographic texture, "
+            "background scenery, distorted anatomy, blurry"
         )
     )
 
     print("Submitting assignment to ComfyUI...")
-
     result = client.post("prompt", {"prompt": workflow})
-
     print("Assignment submitted!")
     print(result)
 
