@@ -28,8 +28,8 @@ def build_workflow(
             model=["1", 0],
             clip=["1", 1],
             lora_name=lora,
-            strength_model=strength,
-            strength_clip=strength
+            strength_model=0.0,
+            strength_clip=0.0,
         ),
         "4": node(
             "ImageScale",

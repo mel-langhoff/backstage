@@ -7,7 +7,7 @@ def build_reference_workflow(
     lora,
     positive,
     negative,
-    style_weight=0.5,
+    style_weight=0.35,
     denoise=0.55
 ):
     workflow = build_workflow(
@@ -38,7 +38,7 @@ def build_reference_workflow(
             image=["11", 0],
             clip_vision=["12", 0],
             weight=style_weight,
-            weight_type="linear",
+            weight_type="style transfer",
             combine_embeds="concat",
             start_at=0.0,
             end_at=1.0,
