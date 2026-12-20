@@ -1,0 +1,55 @@
+NIGHT SCHOOL - SEMESTER ONE
+
+Extract the ZIP into night_school. Close games and other GPU-heavy programs.
+Keep ComfyUI installed. This script starts the existing local server if needed.
+
+  python test_semester_one.py
+  python -u semester_one.py
+
+No additional model downloads. If a HEIF image is present, the script attempts
+to install the small pillow-heif decoder in the active Night School virtual
+environment only when missing. All training and generation are local.
+
+What this does:
+  1. Finds the photos and approved stencils in datasets/paired.
+     It uses the nine known filenames and a cautious appearance heuristic for
+     other two-image folders. It logs unreadable/ambiguous pairs.
+  2. Detects exact decoded-image duplicates and keeps connected duplicate
+     groups on the same side of the train/test split. Banjo plus another
+     distinct group are reserved. Near duplicates are not detected.
+  3. Stages new 256x256 copies for training and 640x640 copies for comparison.
+     The originals remain unchanged. Targets use grayscale autocontrast.
+  4. Uses the existing FLUX workflow to construct source-conditioned training,
+     with a different target latent for each pair. It runs two training steps
+     first, then starts a new 32-step LoRA from the base weights. If FLUX
+     explicitly fails, it will try SD 1.5 style training on the approved artwork.
+     SD 1.5 does not support this paired FLUX edit conditioning.
+  5. Saves a new adapter, checks it contains finite nonzero adapter weights,
+     and copies it to models/loras under a unique name. Generates two
+     before/after comparisons with the same prompt and seed for held-out
+     photos. The approved stencils are shown but never passed to inference.
+
+Results are in ComfyUI/output/night_school/semester_one/<run>:
+  dataset.json - pair decisions, split, errors and model
+  *_history.json - ComfyUI execution status
+  *.safetensors - probe and trained adapter (if successful)
+  compare_01.png and compare_02.png - source, target, before, after
+  errors.txt - failures if present
+  evaluation_error.txt - comparison errors if present
+
+The built-in trainer is experimental. This version was tested against mocked
+node schemas, synthetic pairs, and synthetic adapter files. It has not run
+on your exact GPU/FLUX weights. The FLUX checkpoint may not support backward
+training or fit in memory. SD 1.5 may also fail. It may take minutes or longer.
+The probe expires after 10 minutes and each full training stage after an hour.
+Timeouts do not interrupt an active ComfyUI job. Inspect the server before
+resubmitting. Ctrl+C also stops further submissions only.
+
+Other commands:
+  python -u semester_one.py --model sd15 --steps 32
+  python -u semester_one.py --model flux --steps 32
+  python -u semester_one.py --prepare-only
+  python -u semester_one.py --steps 16 --train-only
+
+This is a small experimental training session, not a trained production model.
+It preserves the existing generator; the adapter is used only for comparison.

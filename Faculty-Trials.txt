@@ -1,0 +1,40 @@
+NIGHT SCHOOL   /   FACULTY TRIALS
+
+Extract into your existing night_school folder beside batch_audition.py,
+flux_audition.py and the local flux_workflow.json. Use your existing .venv.
+No existing source, weights, ComfyUI workflow or batch results are replaced.
+
+Run from Git Bash
+  python -u faculty_trials.py 00_biggie --start
+  python -u faculty_trials.py "bob dylan" --profile portrait --only ABCD
+  python -u faculty_trials.py baby_banjo --profile animal --only AB
+  python -u faculty_trials.py aspens --profile landscape --only AB
+  python -u faculty_trials.py bicycle --profile object --only AB
+  python -u faculty_trials.py --all --profile general --only B
+
+--start starts your portable server only if the local endpoint is unavailable.
+It stays open after the run. For an already running server you can omit it.
+--dry-run checks the local graph and input without submitting. --no-dean skips
+inspection. Ctrl+C stops further submissions. A queued job may still complete.
+The default is seven jobs for one photo. --all without --only runs seven per
+photo. Use a single subject type per batch when using a specialized profile.
+
+A  Original batch prompt, 0.4 MP, 20 steps, seed 42.
+B  Subject-specific prompt. Compare to A.
+C  B plus a fine pen treatment.
+D  B plus a bold cut treatment.
+E  B with seed 731.
+F  B with 30 steps.
+G  B with 0.6 MP. Runs last because it may need more VRAM.
+Compare C through G against B. Check actual image dimensions in the gallery.
+Settings are requests to your local graph. More steps or pixels may not help.
+
+Find results under ComfyUI/output/night_school/faculty_trials/<run>/
+index.html shows raw outputs. compare_001.png contains the original photograph
+and candidates. trials.json records prompts, seeds, paths and Dean results.
+Keep the gallery local. File links use your PC's paths. The gallery can be
+reopened if the browser did not start. No automatic winner or model training.
+
+If a job fails, read the reported ComfyUI error. To retry just one use --only G
+or another letter. If G runs out of memory use --only ABCDEF. The new runner
+uses your original build_workflow and bypasses the slow prompt enhancer.

@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night School · Faculty trials</title>
+<style>
+body{margin:4vw;background:#191622;color:#f3eadc;font:16px/1.5 system-ui}header,summary,a{color:#ffcb87}
+header{letter-spacing:.2em;font-size:14px}h1{font:44px Georgia;margin:10px 0}p{max-width:78ch;color:#ddd2ec;margin:6px 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+article{background:#2b2538;padding:16px;border-radius:9px;overflow-wrap:anywhere}h3{margin:0 0 12px}
+img{display:block;background:white;width:100%;height:clamp(320px,33vw,600px);object-fit:contain;cursor:zoom-in}
+button{margin:14px 18px 0 0;border:0;border-radius:6px;background:#ffcb87;padding:10px 14px;cursor:pointer}summary{cursor:pointer}
+</style>
+<header>UNDERSTUDY &nbsp; / &nbsp; NIGHT SCHOOL</header><h1>Faculty trials</h1>
+<p>Compare A with B for prompt changes. Compare each later trial with B. Click an image for full size. Check the silhouette, expression and smallest marks you would actually engrave. Similarity is a guide, not a verdict.</p>
+<!--results-->
+<script>
+document.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+ const img=button.parentElement.querySelector('img'),url=img.src;
+ img.src=button.dataset.url;button.dataset.url=url;
+ button.textContent=button.textContent==='Show photo'?'Show stencil':'Show photo';
+});
+</script></html>

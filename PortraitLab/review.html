@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portrait Lab · Night School</title>
+<style>
+*{box-sizing:border-box}body{background:#191722;color:#fcf4e5;margin:3vw auto;width:min(94%,1280px);font:16px/1.5 system-ui}
+small{letter-spacing:.17em;color:#efba77}h1{font:38px Georgia;margin:8px 0}p{color:#c6c2d7;margin:.5em 0}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px}canvas{width:100%;display:block}#after{cursor:crosshair;touch-action:none}
+button,select{padding:.55em .75em;border:1px solid #756780;border-radius:6px;background:#302940;color:white;font:inherit}
+button{cursor:pointer}button:hover,select:hover{border-color:#ffdb91}#save{background:#ffdb91;color:#191722;font-weight:bold}
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}b{display:block;margin:8px 0}
+@media(max-width:650px){main{grid-template-columns:1fr}}
+</style>
+<small>NIGHT SCHOOL &nbsp; / &nbsp; PORTRAIT LAB</small><h1>@@TITLE@@</h1>
+<p>Compare the fixed 128 stencil with a correction. Drag a rectangle on the right to restrict the effect to that area. Everything outside returns to fixed 128.</p>
+<nav><select id="mode" aria-label="Correction"></select><button id="reset">Reset area</button><button id="source">Show grayscale</button><button id="save">Save PNG</button></nav>
+<main><div><b id="ref">Fixed 128</b><canvas id="before"></canvas></div><div><b id="label">Loading…</b><canvas id="after"></canvas></div></main>
+<p id="status"></p><p>Jaw presets use a lower-center box tuned to Biggie. For other portraits choose Clean rim or Outer rim and drag around the chin. Check the eyes and mouth before printing.</p>
+<script>
+const data=@@DATA@@;
+const el=id=>document.getElementById(id), mode=el('mode'), after=el('after'), before=el('before'), ctx=after.getContext('2d');
+const pictures={}, title=k=>k.replaceAll('_',' ').replace(/^./,s=>s.toUpperCase());
+async function start(){
+ for(const [k,v] of Object.entries(data)){
+  const img=new Image(); img.src='data:image/png;base64,'+v; await img.decode(); pictures[k]=img;
+  if(k!=='source')mode.add(new Option(title(k),k));
+ }
+ const W=pictures.source.width,H=pictures.source.height;
+ for(const c of [before,after]){c.width=W;c.height=H}
+ let box=null,anchor=null,original=false;
+ function draw(){
+  before.getContext('2d').drawImage(original?pictures.source:pictures.baseline,0,0);
+  ctx.drawImage(pictures.baseline,0,0);
+  const [x,y,w,h]=box||[0,0,W,H];
+  ctx.drawImage(pictures[mode.value],x,y,w,h,x,y,w,h);
+  el('label').textContent=title(mode.value)+(box?' · selected area':'');
+  el('status').textContent=W+' × '+H+' px · '+(box?'Selection '+w+' × '+h:'Full preset');
+ }
+ function point(e){
+  const r=after.getBoundingClientRect();
+  return [Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*W),Math.round(Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*H)];
+ }
+ after.onpointerdown=e=>{after.setPointerCapture(e.pointerId);anchor=point(e)};
+ after.onpointermove=e=>{
+  if(!anchor)return;
+  const [a,b]=anchor,[x,y]=point(e);
+  if(x===a||y===b)return;
+  box=[Math.min(x,a),Math.min(y,b),Math.abs(x-a),Math.abs(y-b)];
+  draw();ctx.strokeStyle='#f15675';ctx.lineWidth=2;ctx.strokeRect(...box);
+ };
+ after.onpointerup=after.onpointercancel=()=>{anchor=null;draw()};
+ mode.onchange=draw;
+ el('reset').onclick=()=>{box=null;draw()};
+ el('source').onclick=()=>{original=!original;el('ref').textContent=original?'Grayscale source':'Fixed 128';el('source').textContent=original?'Show fixed 128':'Show grayscale';draw()};
+ el('save').onclick=()=>{draw();const link=document.createElement('a');link.href=after.toDataURL();link.download=mode.value+'.png';link.click()};
+ draw();
+}
+start().catch(err=>el('label').textContent=String(err));
+</script></html>
